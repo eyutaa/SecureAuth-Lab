@@ -95,11 +95,16 @@ http://localhost:3000
 npm test
 ```
 
+
 ## Current Test Results
 
-- 1 test suite passed.
-- 4 tests passed.
-- 0 tests failed.
+Automated testing is performed using Jest and Supertest.
+
+- Test suites passed: 1
+- Tests passed: 7
+- Tests failed: 0
+
+Security tests cover input validation, generic authentication errors, protected routes, session cookies, login, and logout.
 
 ## Security Documentation
 

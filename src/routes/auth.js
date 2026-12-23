@@ -1,3 +1,4 @@
+
 const express = require("express");
 const bcrypt = require("bcrypt");
 const pool = require("../config/db");
@@ -14,7 +15,6 @@ router.post("/register", validateRegistration, async (req, res) => {
     try {
         const { username, email, password } = req.body;
 
-        // Check whether the account already exists
         const existingUser = await pool.query(
             "SELECT id FROM users WHERE email = $1 OR username = $2",
             [email, username]
@@ -26,7 +26,6 @@ router.post("/register", validateRegistration, async (req, res) => {
             });
         }
 
-        // Hash the password before storing it
         const passwordHash = await bcrypt.hash(password, 12);
 
         await pool.query(
@@ -60,7 +59,6 @@ router.post("/login", validateLogin, async (req, res) => {
 
         const user = result.rows[0];
 
-        // Use a generic error for incorrect email or password
         if (!user) {
             return res.status(401).json({
                 message: "Invalid email or password."
@@ -91,6 +89,39 @@ router.post("/login", validateLogin, async (req, res) => {
 
     } catch (error) {
         console.error("Login error:", error.message);
+
+        return res.status(500).json({
+            message: "Unable to complete your request."
+        });
+    }
+});
+
+// PROTECTED ROUTE: CURRENT USER
+router.get("/me", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                message: "Authentication required."
+            });
+        }
+
+        const result = await pool.query(
+            "SELECT id, username, email FROM users WHERE id = $1",
+            [req.session.userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                message: "Authentication required."
+            });
+        }
+
+        return res.status(200).json({
+            user: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("User lookup error:", error.message);
 
         return res.status(500).json({
             message: "Unable to complete your request."
